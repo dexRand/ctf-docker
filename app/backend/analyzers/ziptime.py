@@ -57,7 +57,7 @@ def _is_zip(path: Path) -> bool:
 
 class ZipTimeAnalyzer(Analyzer):
     name = "ziptime"
-    category = "archive"
+    category = "extract"
     description = "ZIP NTFS timestamps: two ASCII chars in each member's mtime low bits."
     tier = "normal"
     accepts = (".zip", "application/zip")

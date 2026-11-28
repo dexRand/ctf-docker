@@ -97,7 +97,6 @@ GAPS = [
     ("m00nwalk.wav", f"{P19}/m00nwalk/message.wav", "picoCTF{beep_boop_im_in_space}"),   # SSTV ok (clock fit + tilt, 11/11): the picture shows only CTF{...} (pico cropped by the sender) + handwritten _ read as -/.: needs CTF flag_format completion
     ("pasta.png", f"{P19}/pastaAAA/ctf.png", "picoCTF{pa$ta_1s_lyf3}"),                  # bit plane + OCR
     ("ir0.png", f"{P19}/Investigative Reversing 0/mystery.png", "picoCTF{f0und_1t_5266a857}"),  # shifted trailer
-    ("b1g_mac.zip", f"{P19}/B1g_Mac/b1g_mac.zip", "picoCTF{M4cTim35!}"),                 # zip timestamps
     ("samiam.zip", f"{DU24}/forensics/samiam/publish/samiam.zip", "DUCTF{!checkerboard1}"),  # SAM hive + crack
     ("all-fathers-wisdom", f"{DU23}/beginner/all-fathers-wisdom/publish/the-all-fathers-wisdom",
      "DUCTF{Od1n_1S-N0t_C}"),                                                           # rev (XOR array)
@@ -265,6 +264,12 @@ EXTRA += [
 EXTRA += [
     ("sleepy.mp3", f"{IC24}/Sleepy Alarm/togive/morning_n_breakfast.mp3",
      "ictf{1_sl33py_NaYuKi_alarm_2a634dc1bb2}"),  # ASK: carrier 8kHz sul canale L, L-R cancella la musica
+]
+
+# --- risolto il 28/11 (analyzer ziptime: flag nei timestamp NTFS del ZIP)
+# PASS: [PASS] b1g_mac.zip 536.4s status=done got=['picoCTF{M4cTim35!}']
+EXTRA += [
+    ("b1g_mac.zip", f"{P19}/B1g_Mac/b1g_mac.zip", "picoCTF{M4cTim35!}"),  # ZIP NTFS timestamps (16 bit bassi del FILETIME mtime)
 ]
 
 # --- risolto il 05/11 (tar-chain + variante OCR unleet)
