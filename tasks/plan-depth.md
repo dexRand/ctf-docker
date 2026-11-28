@@ -42,7 +42,7 @@ singola challenge). Epic di riferimento tra parentesi.
 2. ~~**ASK demod** (audio) → `sleepy.mp3` · #15~~ ✅ FATTO (28/11, PR #64): analyzer `ask` (ASK generico, carrier/baud/livelli auto-rilevati, L−R per il carrier sul canale sinistro), `tier=normal` (~0.4s).
 3. ~~**SAME ×3** (audio, errori volontari) → `warning.wav` · #15~~ ✅ FATTO (28/11, PR #63): analyzer `same` (SAME/EAS FSK + best-2-of-3 + canale "errors"); `tier=normal` (misurato ~4s, high-yield).
 4. ~~**Morse su musica/rumore** → `blinkybill.wav`, `robot.wav` · #15~~ ✅ FATTO come capacità (28/11, PR #65): il decoder isola il tono (generico). I due casi NON chiudono: `blinkybill.wav` è troncato (manca il trattino iniziale di B, decodifica `SRINGBACKTHETREES`); `robot.wav` si decodifica già ma la flag è senza graffe/maiuscola (→ wrapping flag-format in `flaghunt.py`, proposta separata).
-5. **aCropalypse** (dati dopo IEND) → `wani23-apocalypse.png` · #15
+5. ~~**aCropalypse** (dati dopo IEND) → `wani23-apocalypse.png` · #15~~ ✅ FATTO come capacità (28/11, PR #66): analyzer `acropalypse` (recupero generico PNG troncati/corrotti). Il caso NON chiude: la flag è in un font tratteggiato che l'OCR non legge → resta GAPS (stesso limite di #25 SSTV).
 6. **ZIP timestamps** → `b1g_mac.zip` · #13
 7. **Profilo Firefox** (login/artifact) → `ictf23_web.zip` · #13
 8. **TrevorC2 AES** (chiave di default) → `uoft24-illusion.pcapng` · #11
