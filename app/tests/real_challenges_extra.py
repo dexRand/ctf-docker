@@ -158,7 +158,7 @@ GAPS += [
     ('tamu23-discordance.zip', 'https://raw.githubusercontent.com/tamuctf/tamuctf-2023/master/forensics/discordance/package.zip',
      'gigem{d15c0rd_k3ep5_d3l37ed_f1l3s?!?!}'),  # pacchetto dati Discord: file cancellati referenziati nei messaggi
     ('wani23-apocalypse.png', 'https://raw.githubusercontent.com/wani-hackase/wanictf2023-writeup/main/for/Apocalypse/file/chall.png',
-     'FLAG{Watch_out_4_2023_21036}'),  # aCropalypse (CVE-2023-21036): dati dopo IEND da ricostruire
+     'FLAG{Watch_out_4_2023_21036}'),  # aCropalypse: l'analyzer `acropalypse` ora ricostruisce l'immagine (512x512) ma la flag e' in un font tratteggiato/decorativo che l'OCR (tesseract) non legge -> resta GAP (stesso limite di #25 SSTV)
     ('wani23-peg.pcapng', 'https://raw.githubusercontent.com/wani-hackase/wanictf2023-writeup/main/for/beg_for_a_peg/file/log.pcapng',
      'FLAG{Hug_a_pug_less_than_three}'),  # JPEG ricostruito dallo stream TCP (porta 4500) ma testo stilizzato: OCR non esatto
     ('tcp1p23-compromised.pcap', 'https://raw.githubusercontent.com/TCP1P/TCP1P-CTF-2023-Challenges/main/Forensic/Compromised/dist/compromised.pcap',

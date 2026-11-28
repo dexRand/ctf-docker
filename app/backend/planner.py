@@ -21,7 +21,7 @@ DEFAULT_PLAN = [
     "binwalk-scan",
     "decode", "cryptojs", "chef", "blobs", "zero-width", "whitespace", "case-bits", "homoglyph", "hashes", "morse-text",
     "ocr", "qr",
-    "zsteg", "lsb-carve", "lsb-bits", "msb-bits", "stepic", "psimage", "png-chunks", "png-idat", "png-pixels", "steghide", "outguess", "jsteg", "openstego",
+    "zsteg", "lsb-carve", "lsb-bits", "msb-bits", "stepic", "psimage", "png-chunks", "png-idat", "acropalypse", "png-pixels", "steghide", "outguess", "jsteg", "openstego",
     "pixel-bytes", "bit-planes", "color-map", "faint", "channel-remap", "image-enhance", "gif-frames",
     "morse", "dtmf", "eas", "same", "ask", "stereo-diff", "spectrogram", "waveform", "wav-lsb", "wav-levels", "sstv",
     "pcap", "rtp", "pcap-creds", "usb-hid", "wpa", "evtx", "sam", "winreg", "firefox-logins",
