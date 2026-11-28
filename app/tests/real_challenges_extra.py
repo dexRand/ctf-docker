@@ -102,7 +102,7 @@ GAPS = [
     ("all-fathers-wisdom", f"{DU23}/beginner/all-fathers-wisdom/publish/the-all-fathers-wisdom",
      "DUCTF{Od1n_1S-N0t_C}"),                                                           # rev (XOR array)
     ("blinkybill.wav", f"{DU23}/beginner/blinky-bill/publish/blinkybill.wav",
-     "DUCTF{BRINGBACKTHETREES}"),                                                       # morse over music
+     "DUCTF{BRINGBACKTHETREES}"),  # morse su musica: ora il tono si isola e decodifica `SRINGBACKTHETREES`; il file distribuito e' TRONCATO (parte a meta' del primo carattere, manca il trattino iniziale di -... = B, confermato dal writeup ufficiale) -> nessun decoder fedele puo' recuperare la B
     ("robot.wav", f"{TJ23}/beep-boop-robot/robot.wav", "tjctf{thisisallonewordlmao}"),   # morse, bare text
     ("out.qoi", f"{TJ24}/purified/out.qoi", "tjctf{r1bbit_ribb1t_69bb0e1d}"),
     # QOI recursion: pixel-bytes reaches the frog-on-rainbow PNG. The extra
