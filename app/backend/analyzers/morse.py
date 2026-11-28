@@ -77,11 +77,7 @@ def decode_envelope(env, rate: int) -> tuple[str, list]:
     on_durs = sorted(d for s, d in runs if s)
     if not on_durs:
         return "", []
-    # The dot is the median of the shortest half of the key-down runs: a
-    # single glitch can't drag it down (unlike first/min) while dashes, ~3x
-    # longer, stay in the upper half.
-    half = on_durs[: max(1, len(on_durs) // 2)]
-    unit = max(float(np.median(half)), 1e-3)
+    unit = max(on_durs[0], 1e-3)
     text = ""
     symbol = ""
     for is_on, dur in runs:

@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 from backend.analyzers.base import ToolContext, which
-from backend.analyzers.morse import MORSE, MorseAnalyzer
+from backend.analyzers.morse import MORSE, MorseAnalyzer, decode_morse
 
 RATE = 22050
 FLAG = "MORSE_MUSIC_1"
@@ -104,6 +104,19 @@ def test_clean_tone_only_still_decodes() -> None:
     text, _runs, tone = _decode_audio(_morse_signal("SOS HELLO", tone=700.0))
     assert text == "SOS HELLO"
     assert tone is not None and abs(tone - 700.0) < 40.0
+
+
+def test_dash_dominant_text_keeps_the_minimum_unit() -> None:
+    """`TTTTE` (four dashes, one dot): the dot must stay the shortest run.
+
+    A median-of-runs estimate lands on ~2 units here and decodes every dash as
+    a dot ("5"); the minimum key-down run is the dot.
+    """
+    samples = _morse_signal("TTTTE", tone=700.0)
+    text, _runs, tone = _decode_audio(samples)
+    assert text == "TTTTE"
+    assert tone is not None
+    assert decode_morse(samples, RATE)[0] == "TTTTE"
 
 
 def test_silence_and_short_input_are_graceful() -> None:
