@@ -134,7 +134,8 @@ def _infer_dims(raw: bytes, w0: int, h0: int, bd: int, ct: int) -> tuple[int, in
     best: tuple[tuple, int, int] | None = None
     if rows0 >= h0:
         score = _valid_filters(raw, row0, rows0)
-        best = ((score, len(raw) - rows0 * row0 == 0, True), w0, rows0)
+        if score >= need:                    # the declared width must look like real rows
+            best = ((score, len(raw) - rows0 * row0 == 0, True), w0, rows0)
     for row in _divisors(len(raw)):
         if row < 2 or (row - 1) % px:
             continue
@@ -155,30 +156,35 @@ def _infer_dims(raw: bytes, w0: int, h0: int, bd: int, ct: int) -> tuple[int, in
     return best[1], best[2]
 
 
-def _drop_alpha(rows: bytes, w: int, h: int, ct: int) -> tuple[bytes, int] | None:
+def _drop_alpha(rows: bytes, w: int, h: int, ct: int, bd: int) -> tuple[bytes, int] | None:
     """Remove the alpha channel from unfiltered rows (all filter bytes 0).
 
     Returns (new rows, new colour type) when the alpha channel actually hides
-    something (both transparent and opaque pixels are present).
+    something (both transparent and opaque pixels are present).  Sub-byte
+    depths are skipped; 8- and 16-bit samples are handled per channel width.
     """
     ch = _CHANNELS[ct]
-    if ch not in (2, 4):
+    if ch not in (2, 4) or bd not in (8, 16):
         return None
-    stride = w * ch
+    bpc = bd // 8                            # bytes per channel sample
+    pix = ch * bpc
+    stride = w * pix
     alpha = bytearray()
     for y in range(h):
         line = rows[y * (stride + 1) + 1:(y + 1) * (stride + 1)]
-        alpha += line[ch - 1::ch]
+        for x in range(w):
+            o = x * pix + (ch - 1) * bpc
+            alpha += line[o:o + bpc]
     if not alpha or min(alpha) == max(alpha):
         return None
-    out_ch = ch - 1
+    keep = (ch - 1) * bpc
     out = bytearray()
     for y in range(h):
         line = rows[y * (stride + 1) + 1:(y + 1) * (stride + 1)]
         out.append(0)
         for x in range(w):
-            out += line[x * ch:x * ch + out_ch]
-    return bytes(out), (6 if out_ch == 4 else 2 if out_ch == 3 else 0)
+            out += line[x * pix:x * pix + keep]
+    return bytes(out), 2 if ch == 4 else 0
 
 
 def _png(w: int, h: int, bd: int, ct: int, rows: bytes, extra: bytes) -> bytes:
@@ -254,7 +260,7 @@ class AcropalypseAnalyzer(Analyzer):
                f"immagine {w}x{h} -> {fw}x{fh}"
                + (f", {fixed} filter byte riparati" if fixed else "")]
 
-        dropped = _drop_alpha(rows, fw, fh, ct)
+        dropped = _drop_alpha(rows, fw, fh, ct, bd)
         if dropped is not None:
             rgb_rows, rgb_ct = dropped
             rgb = outdir / (ctx.input.stem + ".acropalypse-noleak.png")

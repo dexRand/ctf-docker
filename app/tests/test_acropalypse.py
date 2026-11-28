@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import struct
 import zlib
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -29,11 +30,31 @@ def _scanlines(img: np.ndarray) -> bytes:
     return b"".join(b"\x00" + img[y].tobytes() for y in range(img.shape[0]))
 
 
-def _write_png(path, w, h, ct, scanlines, idat=None):
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, ct, 0, 0, 0)
+def _write_png(path, w, h, ct, scanlines, idat=None, bd=8, extra=b""):
+    ihdr = struct.pack(">IIBBBBB", w, h, bd, ct, 0, 0, 0)
     idat = zlib.compress(scanlines, 6) if idat is None else idat
-    path.write_bytes(PNG_SIG + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat)
+    path.write_bytes(PNG_SIG + _chunk(b"IHDR", ihdr) + extra + _chunk(b"IDAT", idat)
                      + _chunk(b"IEND", b""))
+
+
+def _chunks(data: bytes) -> dict[bytes, list[bytes]]:
+    pos, out = 8, {}
+    while pos + 8 <= len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        ctype = data[pos + 4:pos + 8]
+        out.setdefault(ctype, []).append(data[pos + 8:pos + 8 + length])
+        pos += 12 + length
+        if ctype == b"IEND":
+            break
+    return out
+
+
+def _ihdr(path) -> tuple[int, int, int, int]:
+    return struct.unpack(">IIBB", _chunks(path.read_bytes())[b"IHDR"][0][:10])
+
+
+def _scanlines_of(path) -> bytes:
+    return zlib.decompress(_chunks(path.read_bytes())[b"IDAT"][0])
 
 
 def _draw_flag(img: np.ndarray, text: str, fill=(0, 0, 0, 255)) -> np.ndarray:
@@ -145,3 +166,58 @@ def test_truncated_deflate_is_graceful(tmp_path):
     _write_png(tmp_path / "trunc.png", 16, 16, 6, _scanlines(img), idat)
     result = _run(tmp_path, "trunc.png")
     assert result.status in ("skipped", "done")     # never an exception/error
+
+
+def test_16bit_rgba_crop_primary_is_correct(tmp_path):
+    wf, hf = 40, 32
+    full = np.zeros((hf, wf, 4), np.uint16)
+    full[..., 0] = np.arange(wf, dtype=np.uint16)[None, :] * 1000
+    full[..., 3] = 0xFFFF                            # opaque, except a hidden hole
+    full[15:20, 10:30, 3] = 0
+    be = full.astype(">u2")
+    crop = hf // 2
+    # IHDR 40x16 16-bit RGBA, IDAT holds all 32 rows
+    _write_png(tmp_path / "rgba16.png", wf, crop, 6, _scanlines(be), bd=16)
+
+    result = _run(tmp_path, "rgba16.png")
+    assert result.status == "done"
+    primary = Path(result.extracted[0])
+    assert _ihdr(primary) == (wf, hf, 16, 6)        # primary stays 16-bit RGBA
+    assert _scanlines_of(primary) == _scanlines(be)  # every row recovered byte-exact
+    # the alpha-dropped copy, if produced, must be a well-formed 16-bit RGB PNG
+    for path in result.extracted[1:]:
+        w, h, bd, ct = _ihdr(Path(path))
+        assert (w, h, bd, ct) == (wf, hf, 16, 2)
+        assert len(_scanlines_of(Path(path))) == hf * (1 + wf * 3 * 2)
+
+
+def test_palette_crop_keeps_plte(tmp_path):
+    wf, hf = 32, 24
+    idx = (np.arange(wf, dtype=np.uint8)[None, :] % 4) * np.ones((hf, 1), np.uint8)
+    palette = bytes([0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255])
+    crop = hf // 2
+    # IHDR 32x12 palette image, IDAT holds all 24 rows, PLTE re-emitted on repair
+    _write_png(tmp_path / "pal.png", wf, crop, 3, _scanlines(idx),
+               bd=8, extra=_chunk(b"PLTE", palette))
+
+    result = _run(tmp_path, "pal.png")
+    assert result.status == "done"
+    assert len(result.extracted) == 1                # palette has no alpha channel
+    out = Path(result.extracted[0])
+    with Image.open(out) as im:
+        assert im.mode == "P"
+        assert im.size == (wf, hf)
+        assert np.array_equal(np.asarray(im), idx)
+        assert bytes(im.getpalette()[:12]) == palette
+
+
+def test_width_crop_with_short_height_is_skipped(tmp_path):
+    wf, hf = 64, 10
+    full = np.full((hf, wf, 4), 128, np.uint8)
+    full[..., 3] = 255
+    # real image 64x10, IHDR lies with 32x5: too few rows to validate any width
+    _write_png(tmp_path / "short.png", 32, 5, 6, _scanlines(full))
+
+    result = _run(tmp_path, "short.png")
+    assert result.status == "skipped"                # no garbage child
+    assert result.extracted == []
