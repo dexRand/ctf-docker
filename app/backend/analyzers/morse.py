@@ -179,17 +179,16 @@ def _keying(env) -> tuple[float, int]:
 def detect_tone(samples, rate: int):
     """(frequency, envelope) of the most likely keyed narrowband tone, or None.
 
-    A pure note (steady) or broadband music does not pass: the candidate must
-    be much stronger than the band median *and* be keyed on/off like Morse.
+    Candidates come strongest first, so the first one that is keyed wins: a
+    strong steady note fails the keying test while the dominant keyed Morse
+    carrier beats a weaker (even if higher-contrast) rhythmic bass.
     """
-    best = None
     for freq, _power in _spectrum_candidates(samples, rate):
         env = _band_envelope(samples, rate, freq)
         contrast, transitions = _keying(env)
         if transitions >= TONE_MIN_TRANSITIONS and contrast >= TONE_MIN_CONTRAST:
-            if best is None or contrast > best[0]:
-                best = (contrast, freq, env)
-    return None if best is None else (best[1], best[2])
+            return freq, env
+    return None
 
 
 def decode_audio(samples, rate: int) -> tuple[str, list, float | None]:
