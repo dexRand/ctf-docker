@@ -140,6 +140,13 @@ EXTRA += [
      'FLAG{hey_i_just_bought_a_usb}'),
 ]
 
+# 29/11: TrevorC2 covert channel (issue #49): the `trevorc2` analyzer decrypts
+# the HTTP `oldcss=` responses with the framework's default AES-CBC key.
+EXTRA += [
+    ('uoft24-illusion.pcapng', 'https://raw.githubusercontent.com/UofTCTF/uoftctf-2024-chals-public/master/Forensics/Illusion/traffic.pcapng',
+     'uoftctf{Tr3V0r_C2_1s_H4rd_T0_D3t3c7}'),
+]
+
 # 02/11 harvest: not solved yet (missing technique in the comment)
 GAPS += [
     ('tj22-cool-school.png', 'https://raw.githubusercontent.com/TJCSec/tjctf-2022-challenges/master/forensics/cool-school/image.png',
@@ -152,8 +159,6 @@ GAPS += [
      'uiuctf{nanotechnology}'),  # WPA: hcxpcapngtool estrae 2 hash 22000 (SSID joesheer) e hashcat li cracca con un dizionario ad hoc ('nanotechnology', verificato); non e' nelle wordlist piccole (<1 MB) e a ~125 H/s rockyou non e' praticabile; il flag va avvolto a mano (#11)
     ('tamu24-smp.log', 'https://raw.githubusercontent.com/tamuctf/tamuctf-2024/master/forensics/smp/smp.log',
      'gigem{w3_l0v3_pl1y1n_mc_smp}'),  # log Minecraft: blocchi da tracciare in 3D e leggere a occhio
-    ('uoft24-illusion.pcapng', 'https://raw.githubusercontent.com/UofTCTF/uoftctf-2024-chals-public/master/Forensics/Illusion/traffic.pcapng',
-     'uoftctf{Tr3V0r_C2_1s_H4rd_T0_D3t3c7}'),  # C2 TrevorC2: decifratura AES con la chiave di default
     ('tamu23-discordance.zip', 'https://raw.githubusercontent.com/tamuctf/tamuctf-2023/master/forensics/discordance/package.zip',
      'gigem{d15c0rd_k3ep5_d3l37ed_f1l3s?!?!}'),  # pacchetto dati Discord: file cancellati referenziati nei messaggi
     ('wani23-apocalypse.png', 'https://raw.githubusercontent.com/wani-hackase/wanictf2023-writeup/main/for/Apocalypse/file/chall.png',
