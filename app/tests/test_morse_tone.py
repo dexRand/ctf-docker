@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 from backend.analyzers.base import ToolContext, which
-from backend.analyzers.morse import MORSE, MorseAnalyzer, decode_morse
+from backend.analyzers.morse import MORSE, MorseAnalyzer, decode_morse, detect_tone
 
 RATE = 22050
 FLAG = "MORSE_MUSIC_1"
@@ -97,6 +97,28 @@ def test_flag_survives_loud_music(tmp_path: Path) -> None:
         result = _run_analyzer(path, tmp_path)
         assert result.status == "done"
         assert FLAG in result.output
+
+
+def test_strongest_keyed_tone_beats_higher_contrast_bass() -> None:
+    """Morse at 500 Hz under a loud rhythmic 161 Hz bass and a steady note.
+
+    The bass has a higher on/off contrast than the Morse carrier, so picking the
+    highest-contrast candidate decodes the bass instead of the message. The
+    dominant spectral peak (500 Hz) is the keyed tone and must win.
+    """
+    signal = _morse_signal(FLAG, tone=500.0, amp=0.5)
+    t = np.arange(len(signal)) / RATE
+    bass = 0.4 * np.sin(2 * np.pi * 161 * t) * (np.sin(2 * np.pi * 4 * t) > 0)
+    steady = 0.15 * np.sin(2 * np.pi * 1200 * t)
+    mixed = signal + bass + steady
+
+    tone = detect_tone(mixed, RATE)
+    assert tone is not None
+    assert abs(tone[0] - 500.0) < 40.0
+
+    text, _runs, detected = _decode_audio(mixed)
+    assert detected is not None and abs(detected - 500.0) < 40.0
+    assert FLAG in text
 
 
 def test_clean_tone_only_still_decodes() -> None:
