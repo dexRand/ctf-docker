@@ -46,8 +46,8 @@ singola challenge). Epic di riferimento tra parentesi.
 6. ~~**ZIP timestamps** → `b1g_mac.zip` · #13~~ ✅ FATTO (28/11, PR #67): analyzer `ziptime` (flag nei 16 bit bassi del FILETIME mtime del campo NTFS extra). Caso CHIUSO: `picoCTF{M4cTim35!}`.
 7. **Profilo Firefox** (login/artifact) → `ictf23_web.zip` · #13 ⛔ **BLOCCATO** (28/11): la flag è nei log della chat sul server live (yoteachapp.com), non nel file distribuito (che ha solo la password salvata + l'URL della room). L'analyzer `firefox-logins` esistente recupera user/password ma non la flag. Stesso pattern di #23.
 8. ~~**TrevorC2 AES** (chiave di default) → `uoft24-illusion.pcapng` · #11~~ ✅ FATTO (29/11, PR #68): analyzer `trevorc2` (decrypt canali covert, chiave AES di default). Caso CHIUSO: `uoftctf{Tr3V0r_C2_1s_H4rd_T0_D3t3c7}`.
-9. ***2john PDF** (crack via hashcat) → `bk24-the_cia.pdf` · #14
-10. **Audio reverse/speed + stego** → `du22-rage.wav` · #15
+9. ***2john PDF** (crack via hashcat) → `bk24-the_cia.pdf` · #14 ⛔ **RICLASSIFICATO a `full`** (29/11): la chiave RC4 è a 40 bit (2^40); il writeup usa `hashcat -m 10410` con l'hint per-challenge "primo byte b8" (2^32). Senza hint (vietato) è infattibile su CPU (la CI non ha GPU). Da fare solo con GPU/budget o decisione.
+10. **Audio reverse/speed + stego** → `du22-rage.wav` · #15 ⚠️ in corso (29/11): in realtà è **morse su musica a 500 Hz** (titolo impreciso). Il `detect_tone` di #44 sceglie il basso 161 Hz invece dei 500 Hz → fix in corso. Resta il wrapping flag-format (vedi "Proposte").
 
 ### full — pesanti (solo su richiesta)
 11. **WPA con wordlist più grosse** → `ui21-megacorp-01.cap` · #11
