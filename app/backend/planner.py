@@ -25,7 +25,7 @@ DEFAULT_PLAN = [
     "pixel-bytes", "bit-planes", "color-map", "faint", "channel-remap", "image-enhance", "gif-frames",
     "morse", "dtmf", "eas", "same", "ask", "stereo-diff", "spectrogram", "waveform", "wav-lsb", "wav-levels", "sstv",
     "pcap", "rtp", "pcap-creds", "usb-hid", "wpa", "evtx", "sam", "winreg", "firefox-logins",
-    "nested-archive", "tar-chain", "git", "sqlite", "ds-store", "android-boot", "disk", "openssl", "7z", "office", "olevba", "eml", "binwalk-extract", "foremost", "pngcheck",
+    "nested-archive", "tar-chain", "ziptime", "git", "sqlite", "ds-store", "android-boot", "disk", "openssl", "7z", "office", "olevba", "eml", "binwalk-extract", "foremost", "pngcheck",
     "png-repair", "image-repair", "jpeg-dqt", "byte-swap",
 ]
 # signature scans and binary/image repairs: nothing to do on a file `file`
